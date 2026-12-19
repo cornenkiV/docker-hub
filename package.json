@@ -8,6 +8,11 @@
     "node": ">=24"
   },
   "scripts": {
+    "build:contracts": "pnpm --filter @docker-hub/contracts build",
+    "dev": "pnpm build:contracts && pnpm --parallel -r dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm build:contracts && pnpm -r typecheck",
+    "test": "pnpm build:contracts && pnpm -r test",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
