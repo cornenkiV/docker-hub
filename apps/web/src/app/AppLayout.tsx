@@ -1,6 +1,7 @@
 import { Container } from 'lucide-react';
 import { Link, NavLink, Outlet } from 'react-router';
 import { Button } from '@/components/ui/button';
+import { ApiStatus } from '@/features/health/ApiStatus';
 
 export function AppLayout() {
   return (
@@ -26,8 +27,9 @@ export function AppLayout() {
       </main>
 
       <footer className="border-t">
-        <div className="mx-auto flex h-12 w-full max-w-6xl items-center px-4 text-sm text-muted-foreground">
+        <div className="mx-auto flex h-12 w-full max-w-6xl items-center justify-between px-4 text-sm text-muted-foreground">
           docker-hub
+          <ApiStatus />
         </div>
       </footer>
     </div>
