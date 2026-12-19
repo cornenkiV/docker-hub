@@ -38,6 +38,9 @@ importers:
 
   apps/api:
     dependencies:
+      '@docker-hub/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
       '@nestjs/common':
         specifier: ^12.7.3
         version: 12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)

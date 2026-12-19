@@ -15,6 +15,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@docker-hub/contracts": "workspace:*",
     "@nestjs/common": "^12.7.3",
     "@nestjs/config": "^12.1.1",
     "@nestjs/core": "^12.7.3",
