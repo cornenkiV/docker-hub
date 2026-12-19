@@ -1,0 +1,80 @@
+@startuml domain-model
+
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam nodesep 80
+skinparam ranksep 70
+hide empty members
+
+enum Role {
+  SUPERADMIN
+  ADMIN
+  USER
+}
+
+class User {
+  id: UUID
+  username: String {unique}
+  email: String {unique}
+  passwordHash: String
+  firstName: String [0..1]
+  lastName: String [0..1]
+  role: Role
+  badge: Badge
+  mustChangePassword: Boolean
+  createdAt: DateTime
+}
+
+enum Badge {
+  NONE
+  VERIFIED_PUBLISHER
+  SPONSORED_OSS
+}
+
+class Repository {
+  id: UUID
+  name: String
+  description: String
+  visibility: Visibility
+  isOfficial: Boolean
+  pullCount: Integer
+  starCount: Integer
+  createdAt: DateTime
+  updatedAt: DateTime
+  /fullName: String
+  --
+  {official: unique name}
+  {other: unique owner + name}
+}
+
+enum Visibility {
+  PUBLIC
+  PRIVATE
+}
+
+class Star {
+  starredAt: DateTime
+  --
+  {unique user + repository}
+}
+
+class Tag {
+  id: UUID
+  name: String
+  digest: String
+  sizeBytes: Long
+  pushedAt: DateTime
+  --
+  {unique repository + name}
+}
+
+User .left.> Role
+User .right.> Badge
+Repository .left.> Visibility
+
+User "1" -- "0..*" Repository : owns >
+User "1" -- "0..*" Star : gives >
+Repository "1" -right- "0..*" Star : receives >
+Repository "1" *-- "0..*" Tag : contains >
+
+@enduml
