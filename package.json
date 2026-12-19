@@ -1,0 +1,10 @@
+{
+  "name": "docker-hub",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Simplified Docker Hub: a web application for storing and sharing Docker images",
+  "packageManager": "pnpm@11.23.0",
+  "engines": {
+    "node": ">=24"
+  }
+}
