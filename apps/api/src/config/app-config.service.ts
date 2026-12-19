@@ -13,4 +13,8 @@ export class AppConfigService {
   get port(): number {
     return this.config.get('PORT', { infer: true });
   }
+
+  get appVersion(): string {
+    return this.config.get('APP_VERSION', { infer: true });
+  }
 }

@@ -3,13 +3,14 @@ import { validateEnv } from './env.schema.js';
 
 describe('validateEnv', () => {
   it('applies defaults when variables are missing', () => {
-    expect(validateEnv({})).toEqual({ NODE_ENV: 'development', PORT: 3000 });
+    expect(validateEnv({})).toEqual({ NODE_ENV: 'development', PORT: 3000, APP_VERSION: 'dev' });
   });
 
   it('coerces PORT from string to number', () => {
-    expect(validateEnv({ NODE_ENV: 'production', PORT: '8080' })).toEqual({
+    expect(validateEnv({ NODE_ENV: 'production', PORT: '8080', APP_VERSION: '1.0.0' })).toEqual({
       NODE_ENV: 'production',
       PORT: 8080,
+      APP_VERSION: '1.0.0',
     });
   });
 
@@ -23,5 +24,9 @@ describe('validateEnv', () => {
 
   it('rejects unknown NODE_ENV', () => {
     expect(() => validateEnv({ NODE_ENV: 'staging' })).toThrow(/NODE_ENV/);
+  });
+
+  it('rejects empty APP_VERSION', () => {
+    expect(() => validateEnv({ APP_VERSION: '' })).toThrow(/APP_VERSION/);
   });
 });
