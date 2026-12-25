@@ -32,3 +32,9 @@ pnpm dev
 | `pnpm test`         | Run all tests                      |
 | `pnpm lint`         | Check the code with ESLint         |
 | `pnpm format:check` | Check the formatting with Prettier |
+
+## Domain model
+
+![Class diagram with User, Repository, Tag and Star](docs/uml/domain-model.png)
+
+The diagram is generated from [domain-model.puml](docs/uml/domain-model.puml) with PlantUML.
