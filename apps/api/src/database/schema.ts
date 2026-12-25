@@ -1,6 +1,7 @@
 import { BADGES, ROLES, VISIBILITIES } from '@docker-hub/contracts';
 import { sql } from 'drizzle-orm';
 import {
+  bigint,
   boolean,
   check,
   integer,
@@ -8,6 +9,7 @@ import {
   pgTable,
   text,
   timestamp,
+  unique,
   uniqueIndex,
   uuid,
   varchar,
@@ -69,7 +71,28 @@ export const repositories = pgTable(
   ],
 );
 
+export const tags = pgTable(
+  'tags',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    repositoryId: uuid('repository_id')
+      .notNull()
+      .references(() => repositories.id, { onDelete: 'cascade' }),
+    name: varchar('name', { length: 128 }).notNull(),
+    digest: varchar('digest', { length: 255 }).notNull(),
+    sizeBytes: bigint('size_bytes', { mode: 'number' }).notNull(),
+    pushedAt: timestamp('pushed_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique('tags_repository_name_unique').on(t.repositoryId, t.name),
+    check('tags_name_format', sql`${t.name} ~ '^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$'`),
+    check('tags_size_bytes_non_negative', sql`${t.sizeBytes} >= 0`),
+  ],
+);
+
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
 export type Repository = typeof repositories.$inferSelect;
 export type NewRepository = typeof repositories.$inferInsert;
+export type Tag = typeof tags.$inferSelect;
+export type NewTag = typeof tags.$inferInsert;
