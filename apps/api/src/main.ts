@@ -5,6 +5,7 @@ import { AppConfigService } from './config/app-config.service.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  app.enableShutdownHooks();
   configureApp(app);
 
   const config = app.get(AppConfigService);
