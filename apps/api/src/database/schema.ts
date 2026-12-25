@@ -4,9 +4,11 @@ import {
   bigint,
   boolean,
   check,
+  index,
   integer,
   pgEnum,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   unique,
@@ -90,9 +92,28 @@ export const tags = pgTable(
   ],
 );
 
+export const stars = pgTable(
+  'stars',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    repositoryId: uuid('repository_id')
+      .notNull()
+      .references(() => repositories.id, { onDelete: 'cascade' }),
+    starredAt: timestamp('starred_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ name: 'stars_pkey', columns: [t.userId, t.repositoryId] }),
+    index('stars_repository_id_idx').on(t.repositoryId),
+  ],
+);
+
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
 export type Repository = typeof repositories.$inferSelect;
 export type NewRepository = typeof repositories.$inferInsert;
 export type Tag = typeof tags.$inferSelect;
 export type NewTag = typeof tags.$inferInsert;
+export type Star = typeof stars.$inferSelect;
+export type NewStar = typeof stars.$inferInsert;
