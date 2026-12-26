@@ -41,6 +41,14 @@ print_summary() {
   openssl x509 -in "$CERT_FILE" -noout -subject -enddate -fingerprint -sha256
 }
 
+for path in "$KEY_FILE" "$CERT_FILE"; do
+  if [[ -d "$path" ]]; then
+    rmdir "$path" 2>/dev/null ||
+      fail "$path is a directory that could not be removed, remove it and run again"
+    echo "Removed the empty directory $path that Docker creates when the file is missing"
+  fi
+done
+
 replacing=false
 if [[ -e "$KEY_FILE" || -e "$CERT_FILE" ]]; then
   if [[ "$force" == true ]]; then
