@@ -4,6 +4,10 @@
   "private": true,
   "description": "docker-hub REST API",
   "type": "module",
+  "files": [
+    "dist",
+    "drizzle"
+  ],
   "scripts": {
     "build": "nest build",
     "dev": "nest start --watch",
