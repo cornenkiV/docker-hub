@@ -17,4 +17,8 @@ export class AppConfigService {
   get appVersion(): string {
     return this.config.get('APP_VERSION', { infer: true });
   }
+
+  get databaseUrl(): string {
+    return this.config.get('DATABASE_URL', { infer: true });
+  }
 }

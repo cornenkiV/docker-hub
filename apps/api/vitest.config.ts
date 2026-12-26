@@ -15,7 +15,12 @@ export default defineConfig({
         test: {
           name: 'e2e',
           include: ['test/**/*.e2e-spec.ts'],
-          env: { APP_VERSION: 'e2e' },
+          env: {
+            APP_VERSION: 'e2e',
+            DATABASE_URL:
+              process.env.TEST_DATABASE_URL ??
+              'postgres://docker_hub:docker_hub@localhost:5433/docker_hub_test',
+          },
         },
       },
     ],
