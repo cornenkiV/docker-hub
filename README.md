@@ -52,6 +52,57 @@ The API tests need the test database, so run `pnpm services:up` before `pnpm tes
 | `pnpm lint`         | Check the code with ESLint         |
 | `pnpm format:check` | Check the formatting with Prettier |
 
+## Run with Docker
+
+The whole system runs from [docker-compose.yml](docker-compose.yml). This needs only Docker with Docker Compose, not Node.js or pnpm:
+
+```bash
+docker compose up -d --build --wait
+```
+
+The app is then available at http://localhost. Run the same command again after changing the code to rebuild the images. `docker compose down` stops the system and keeps the data.
+
+### Containers
+
+| Service    | Reachable from      | Description                                                    |
+| ---------- | ------------------- | -------------------------------------------------------------- |
+| `web`      | Host, port 80       | nginx that serves the React app and proxies `/api` requests    |
+| `api`      | Docker network only | NestJS API                                                     |
+| `postgres` | Docker network only | PostgreSQL 18, data is kept in a volume                        |
+| `redis`    | Docker network only | Redis 8 with append-only persistence, data is kept in a volume |
+
+nginx is the only entry point. Requests to `/api/` go to the API, and every other path returns the React app, so refreshing any page works. The API starts after PostgreSQL and Redis are healthy and applies the migrations on startup, and nginx starts after the API is healthy.
+
+The images are built from [apps/api/Dockerfile](apps/api/Dockerfile) and [apps/web/Dockerfile](apps/web/Dockerfile), and the nginx configuration is in [infra/nginx/default.conf](infra/nginx/default.conf).
+
+### Configuration
+
+The defaults work without any configuration. To change them, copy `.env.example` to `.env` in the project root and edit the values:
+
+| Variable            | Default      | Description                       |
+| ------------------- | ------------ | --------------------------------- |
+| `POSTGRES_USER`     | `docker_hub` | Database user                     |
+| `POSTGRES_PASSWORD` | `docker_hub` | Database password                 |
+| `POSTGRES_DB`       | `docker_hub` | Database name                     |
+| `APP_VERSION`       | `dev`        | Version reported by `/api/health` |
+| `HTTP_PORT`         | `80`         | Host port of nginx                |
+
+The API connection string is built from the `POSTGRES_*` values, so the password must not contain characters that are reserved in URLs, such as `@`, `:`, `/`, `?` or `#`. PostgreSQL reads these values only when it creates the database volume, so to change them later, delete the volume with `docker compose down -v` first.
+
+### Data
+
+PostgreSQL and Redis keep their data in the `docker-hub_postgres-data` and `docker-hub_redis-data` volumes, so it survives container restarts and `docker compose down`. `docker compose down -v` deletes the volumes together with all data. The Docker system and the development services use separate volumes and ports, so they can run at the same time.
+
+### Smoke test
+
+With the system running, check it end to end:
+
+```bash
+bash infra/scripts/smoke-test.sh
+```
+
+The script checks that the app and a deep route are served, that `/api` reaches the API, that only nginx publishes a port, and that data in PostgreSQL and Redis survives a restart. It restarts the containers, so the app is unavailable for a few seconds. Set `BASE_URL` to test a different address. On Windows, run it from Git Bash, because `bash` in PowerShell starts WSL.
+
 ## Domain model
 
 ![Class diagram with User, Repository, Tag and Star](docs/uml/domain-model.png)
