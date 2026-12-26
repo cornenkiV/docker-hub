@@ -15,7 +15,7 @@ enum Role {
 class User {
   id: UUID
   username: String {unique}
-  email: String {unique}
+  email: String {unique, case-insensitive}
   passwordHash: String
   firstName: String [0..1]
   lastName: String [0..1]
@@ -23,6 +23,8 @@ class User {
   badge: Badge
   mustChangePassword: Boolean
   createdAt: DateTime
+  --
+  {at most one SUPERADMIN}
 }
 
 enum Badge {
