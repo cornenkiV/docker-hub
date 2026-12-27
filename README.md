@@ -23,7 +23,7 @@ pnpm services:up
 pnpm dev
 ```
 
-The API applies database migrations on startup, so an empty database gets all tables on the first run.
+The API applies database migrations on startup, so an empty database gets all tables on the first run. On the first run it also creates the superadmin `superadmin` and writes its password to `apps/api/secrets/superadmin-password.txt`.
 
 | App     | URL                       |
 | ------- | ------------------------- |
@@ -61,7 +61,7 @@ bash infra/scripts/generate-registry-keys.sh
 docker compose up -d --build --wait
 ```
 
-The app is then available at http://localhost. Run `docker compose up -d --build --wait` again after changing the code to rebuild the images. `docker compose down` stops the system and keeps the data. On Windows, run the scripts from Git Bash, because `bash` in PowerShell starts WSL.
+The app is then available at http://localhost. Run `docker compose up -d --build --wait` again after changing the code to rebuild the images. `docker compose down` stops the system and keeps the data. On Windows, run the scripts from Git Bash, because `bash` in PowerShell starts WSL. The password of the superadmin `superadmin` is shown by `docker compose exec api cat /app/secrets/superadmin-password.txt`.
 
 ### Containers
 
