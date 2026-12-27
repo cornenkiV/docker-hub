@@ -4,6 +4,8 @@ export const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   APP_VERSION: z.string().min(1).default('dev'),
+  DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+  SUPERADMIN_PASSWORD_FILE: z.string().min(1).default('secrets/superadmin-password.txt'),
 });
 
 export type Env = z.infer<typeof envSchema>;

@@ -13,7 +13,7 @@ coverage/
 !.env.test
 
 /certs/
-/secrets/
+secrets/
 /logs/
 **/test/.tmp/
 

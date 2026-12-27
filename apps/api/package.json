@@ -4,6 +4,10 @@
   "private": true,
   "description": "docker-hub REST API",
   "type": "module",
+  "files": [
+    "dist",
+    "drizzle"
+  ],
   "scripts": {
     "build": "nest build",
     "dev": "nest start --watch",
@@ -14,7 +18,11 @@
     "test": "vitest run",
     "test:unit": "vitest run --project unit",
     "test:e2e": "vitest run --project e2e",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:check": "drizzle-kit check",
+    "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
     "@docker-hub/contracts": "workspace:*",
@@ -22,6 +30,9 @@
     "@nestjs/config": "^12.1.1",
     "@nestjs/core": "^12.7.3",
     "@nestjs/platform-express": "^12.7.3",
+    "@node-rs/argon2": "^2.2.2",
+    "drizzle-orm": "^0.45.4",
+    "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
     "zod": "^4.6.7"
@@ -32,7 +43,9 @@
     "@nestjs/testing": "^12.7.3",
     "@types/express": "^5.0.0",
     "@types/node": "^24.0.0",
+    "@types/pg": "^8.23.1",
     "@types/supertest": "^7.2.1",
+    "drizzle-kit": "^0.31.11",
     "supertest": "^7.3.2",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
