@@ -8,6 +8,7 @@ PROBE="smoke-$(date +%s)"
 REGISTRY_REALM="${PUBLIC_URL:-http://localhost}/api/registry/token"
 REGISTRY_SERVICE='docker-hub-registry'
 REGISTRY_PROBE_FILE='/var/lib/registry/smoke-probe'
+SUPERADMIN_PASSWORD_FILE='/app/secrets/superadmin-password.txt'
 failures=0
 
 pass() {
@@ -67,6 +68,18 @@ redis() {
 
 registry_data() {
   docker compose exec -T registry sh -c "$1"
+}
+
+api_data() {
+  docker compose exec -T api sh -c "$1"
+}
+
+superadmin_count() {
+  sql "select count(*) from users where role = 'SUPERADMIN'"
+}
+
+password_file_checksum() {
+  api_data "sha256sum $SUPERADMIN_PASSWORD_FILE" 2>/dev/null || true
 }
 
 cleanup() {
@@ -136,6 +149,27 @@ for target in postgres:5432 redis:6379 api:3000 registry:5000; do
   fi
 done
 
+if [[ "$(superadmin_count || true)" == '1' ]]; then
+  pass 'api created one superadmin'
+else
+  fail 'api did not create exactly one superadmin'
+fi
+
+if api_data "test -s $SUPERADMIN_PASSWORD_FILE" >/dev/null 2>&1; then
+  pass "superadmin password is written to $SUPERADMIN_PASSWORD_FILE"
+else
+  fail "superadmin password file $SUPERADMIN_PASSWORD_FILE is missing or empty"
+fi
+
+password_access="$(api_data "stat -c '%a %U' $SUPERADMIN_PASSWORD_FILE" 2>/dev/null || true)"
+if [[ "$password_access" == '600 node' ]]; then
+  pass 'superadmin password file is readable only by the api user'
+else
+  fail "superadmin password file access is '$password_access', expected '600 node'"
+fi
+
+password_checksum="$(password_file_checksum)"
+
 trap cleanup EXIT
 sql 'create table if not exists smoke_probe (value text)' >/dev/null
 sql "insert into smoke_probe values ('$PROBE')" >/dev/null
@@ -177,6 +211,27 @@ if wait_until registry_reachable; then
   pass 'nginx reaches the recreated registry'
 else
   fail 'nginx does not reach the recreated registry'
+fi
+
+echo 'Recreating the api container'
+docker compose up -d --force-recreate --no-deps --wait api >/dev/null 2>&1
+
+if wait_until api_healthy; then
+  pass 'nginx reaches the recreated api'
+else
+  fail 'nginx does not reach the recreated api'
+fi
+
+if [[ "$(superadmin_count || true)" == '1' ]]; then
+  pass 'api does not create another superadmin after recreating the container'
+else
+  fail 'api changed the number of superadmins after recreating the container'
+fi
+
+if [[ -n "$password_checksum" && "$(password_file_checksum)" == "$password_checksum" ]]; then
+  pass 'superadmin password file survives recreating the container unchanged'
+else
+  fail 'superadmin password file is lost or changed after recreating the container'
 fi
 
 if ((failures > 0)); then

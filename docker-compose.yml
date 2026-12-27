@@ -55,6 +55,9 @@ services:
       APP_VERSION: ${APP_VERSION:-dev}
       DATABASE_URL: postgres://${POSTGRES_USER:-docker_hub}:${POSTGRES_PASSWORD:-docker_hub}@postgres:5432/${POSTGRES_DB:-docker_hub}
       REDIS_URL: redis://redis:6379
+      SUPERADMIN_PASSWORD_FILE: /app/secrets/superadmin-password.txt
+    volumes:
+      - api-secrets:/app/secrets
     depends_on:
       postgres:
         condition: service_healthy
@@ -89,6 +92,7 @@ volumes:
   postgres-data:
   redis-data:
   registry-data:
+  api-secrets:
 
 secrets:
   registry_token_cert:
