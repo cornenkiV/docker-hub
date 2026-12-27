@@ -10,6 +10,7 @@ describe('validateEnv', () => {
       PORT: 3000,
       APP_VERSION: 'dev',
       DATABASE_URL,
+      SUPERADMIN_PASSWORD_FILE: 'secrets/superadmin-password.txt',
     });
   });
 
@@ -21,6 +22,7 @@ describe('validateEnv', () => {
       PORT: 8080,
       APP_VERSION: '1.0.0',
       DATABASE_URL,
+      SUPERADMIN_PASSWORD_FILE: 'secrets/superadmin-password.txt',
     });
   });
 
@@ -58,4 +60,18 @@ describe('validateEnv', () => {
       expect(() => validateEnv({ DATABASE_URL: url })).toThrow(/DATABASE_URL/);
     },
   );
+
+  it('accepts a custom SUPERADMIN_PASSWORD_FILE', () => {
+    const file = '/app/secrets/superadmin-password.txt';
+
+    expect(validateEnv({ SUPERADMIN_PASSWORD_FILE: file, DATABASE_URL })).toMatchObject({
+      SUPERADMIN_PASSWORD_FILE: file,
+    });
+  });
+
+  it('rejects empty SUPERADMIN_PASSWORD_FILE', () => {
+    expect(() => validateEnv({ SUPERADMIN_PASSWORD_FILE: '', DATABASE_URL })).toThrow(
+      /SUPERADMIN_PASSWORD_FILE/,
+    );
+  });
 });

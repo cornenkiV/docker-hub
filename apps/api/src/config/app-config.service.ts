@@ -21,4 +21,8 @@ export class AppConfigService {
   get databaseUrl(): string {
     return this.config.get('DATABASE_URL', { infer: true });
   }
+
+  get superadminPasswordFile(): string {
+    return this.config.get('SUPERADMIN_PASSWORD_FILE', { infer: true });
+  }
 }

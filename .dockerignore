@@ -17,7 +17,7 @@ docs
 **/.env.*
 
 certs
-secrets
+**/secrets
 logs
 **/*.log
 
